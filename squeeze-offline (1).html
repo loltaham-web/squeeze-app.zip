@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Squeeze Media Compressor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one phone-width column, purple hero, three colour tiles, orange action card, bottom bar with a centre button. */
+:root{--bg:#fbfaff;--card:#fff;--soft:#efeaff;--text:#27213d;--muted:#706a88;--line:#e8e3f7;--brand:#7445ee;--brand2:#9161ff;--brandink:#6334dc;--on:#fff;
+--green1:#0f8f66;--green2:#12ad7b;--red1:#d93f35;--red2:#f06a2c;--sun1:#ffa244;--sun2:#ffc766;--sunink:#3a2200;--good:#087a52;--bad:#b3261e;--shadow:0 8px 24px #4b2fa51f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#110e1d;--card:#1b1730;--soft:#272042;--text:#f2efff;--muted:#aaa3c6;--line:#312a52;--brandink:#b99bff;--good:#4fd8a0;--bad:#ff8f86;--shadow:0 8px 24px #0006;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#110e1d;--card:#1b1730;--soft:#272042;--text:#f2efff;--muted:#aaa3c6;--line:#312a52;--brandink:#b99bff;--good:#4fd8a0;--bad:#ff8f86;--shadow:0 8px 24px #0006;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 Barlow,system-ui,sans-serif}
+.app{max-width:480px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 116px}
+.view{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;animation:rise .28s ease-out}
+@keyframes rise{from{transform:translateY(10px);opacity:.4}}
+h1,h2,h3,p{margin:0}h2{font-size:24px;font-weight:700}h3{font-size:19px;font-weight:700}
+.muted{color:var(--muted);font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row{display:flex;align-items:center;gap:12px;min-width:0}.grow{flex:1;min-width:0}
+.avatar{width:50px;height:50px;border-radius:50%;background:var(--soft);color:var(--brandink);display:grid;place-items:center;font-weight:800;font-size:22px}
+.pill{display:flex;align-items:center;gap:6px;background:var(--brand);color:var(--on);border-radius:99px;padding:8px 14px;font-weight:700;box-shadow:0 4px 0 #4c23b5;white-space:nowrap}
+.pill svg{width:18px;height:18px}
+.hero{background:linear-gradient(150deg,#8a58fb,#6a3be0);color:var(--on);border-radius:24px;padding:18px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero .tag{background:#ffffff2b;border-radius:99px;padding:5px 14px;font-size:15px;display:inline-block}
+.hero b{display:block;font-size:46px;font-weight:800;line-height:1.15;margin-top:10px;font-variant-numeric:tabular-nums}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:#ffffff1a;width:150px;height:150px;right:-35px;bottom:-55px}
+.hero::after{width:80px;height:80px;right:62px;bottom:-28px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{color:var(--on);border-radius:20px;min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:16px;transition:transform .15s}
+.tile:active,.primary:active,.fab:active{transform:scale(.96)}
+.tile i{width:50px;height:50px;border-radius:16px;background:#ffffff2e;display:grid;place-items:center}
+.tile svg{width:28px;height:28px}
+.t1{background:linear-gradient(165deg,#8e5cff,#5b2fd0);box-shadow:0 5px 0 #44209f}
+.t2{background:linear-gradient(165deg,var(--green2),var(--green1));box-shadow:0 5px 0 #086a4a}
+.t3{background:linear-gradient(165deg,var(--red2),var(--red1));box-shadow:0 5px 0 #a9271f}
+.auto{background:linear-gradient(120deg,var(--sun1),var(--sun2));color:var(--sunink);border-radius:24px;padding:20px;display:flex;gap:12px;align-items:center;box-shadow:0 5px 0 #d9822a}
+.auto h2{font-size:28px;font-weight:800}
+.auto button{background:#fff;color:#2b2340;border-radius:99px;min-height:46px;padding:0 22px;font-weight:700;margin-top:12px}
+.auto .art{width:88px;height:88px;border-radius:50%;background:#fff;color:#6a3be0;display:grid;place-items:center}
+.auto .art svg{width:48px;height:48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;box-shadow:var(--shadow)}
+.badge{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff}
+.name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.primary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:99px;background:var(--brand);color:var(--on);font-weight:700;font-size:17px;padding:0 20px;box-shadow:0 4px 0 #4c23b5;width:100%;transition:transform .15s}
+.secondary{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:99px;background:var(--soft);color:var(--brandink);font-weight:700;padding:0 18px;width:100%}
+.link{color:var(--brandink);font-weight:700;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 16px;border-radius:99px;background:var(--soft);font-weight:600}
+.chips button[aria-pressed="true"]{background:var(--brand);color:var(--on)}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .45s ease-out}
+.saved{font-size:30px;font-weight:800;color:var(--good)}
+.err{color:var(--bad);font-size:14px}
+video,.compare{width:100%;border-radius:16px;background:#000}
+video{max-height:300px}
+.compare{position:relative;overflow:hidden;touch-action:pan-y}
+.compare img{display:block;width:100%;max-height:360px;object-fit:contain}
+.compare img+img{position:absolute;inset:0;height:100%}
+.compare span{position:absolute;top:8px;background:#000a;color:#fff;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--brand);min-height:36px}
+input[type=text],input[type=number],select{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;padding:0 14px}
+label.switch{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;font-weight:600}
+label.switch input{width:24px;height:24px;accent-color:var(--brand)}
+.hidden-input{position:fixed;left:-999px;width:1px;height:1px;opacity:0}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:5}
+.nav>div{max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center;color:var(--muted);font-size:13px;font-weight:600;position:relative}
+.nav button[aria-current="page"]{color:var(--brandink)}
+.nav .fab{width:68px;height:68px;border-radius:50%;background:linear-gradient(160deg,#8e5cff,#6334dc);color:#fff;justify-self:center;margin-top:-34px;box-shadow:0 6px 0 #44209f,0 0 0 6px var(--card);transition:transform .15s}
+.fab svg{width:34px;height:34px}
+.count{position:absolute;top:0;left:calc(50% + 6px);background:var(--red1);color:#fff;border-radius:99px;font-size:11px;min-width:18px;padding:0 5px}
+.sheet{position:fixed;inset:0;background:#0b0718a8;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg);width:100%;max-width:480px;max-height:90%;overflow:auto;border-radius:28px 28px 0 0;padding:20px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:14px;animation:up .28s ease-out}
+@keyframes up{from{transform:translateY(40%)}}
+.actions{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));background:var(--bg);display:grid;gap:10px;padding:10px 0 calc(20px + env(safe-area-inset-bottom,0px));margin-bottom:calc(-20px - env(safe-area-inset-bottom,0px))}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(104px + env(safe-area-inset-bottom,0px));max-width:448px;margin:auto;background:var(--text);color:var(--bg);border-radius:16px;padding:12px 16px;z-index:30;font-weight:600}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:13px;font-weight:600}
+.badges div{background:var(--soft);border-radius:16px;padding:12px 6px;display:grid;justify-items:center;gap:4px}
+.badges .locked{opacity:.45}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app"><main id="main" class="view"></main></div>
+<input class="hidden-input" id="pickVideo" type="file" accept="video/*" multiple>
+<input class="hidden-input" id="pickImage" type="file" accept="image/*" multiple>
+<input class="hidden-input" id="pickAny" type="file" multiple>
+<nav class="nav"><div id="nav"></div></nav>
+<div id="sheet" class="sheet" hidden><div id="sheetBody" role="dialog" aria-modal="true" aria-label="Compression options"></div></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>
+(() => {
+'use strict';
+/* ========== 1. Settings (change quality numbers here) ========== */
+// bpp = bits per pixel per frame for H.264 at 30 fps. ssim = minimum accepted similarity.
+const LEVELS = {
+  best:  { bpp: {hd: .17, fhd: .13, qhd: .11, uhd: .095}, ssim: .95 },
+  mid:   { bpp: {hd: .12, fhd: .09, qhd: .075, uhd: .065}, ssim: .93 },
+  small: { bpp: {hd: .08, fhd: .06, qhd: .05, uhd: .045}, ssim: .90 }
+};
+const MIN_SAVING = 0.10, MAX_OF_SOURCE = 0.75, RETRY_BOOST = 1.35;
+
+function presetBitrate(w, h, fps, level, codec) {
+  const px = w * h, b = LEVELS[level].bpp;
+  const bpp = px <= 921600 ? b.hd : px <= 2073600 ? b.fhd : px <= 3686400 ? b.qhd : b.uhd;
+  return Math.round(px * 30 * bpp * Math.pow(fps / 30, 0.7) * (codec === 'hevc' ? 0.65 : 1));
+}
+
+class Skip extends Error {}      // file is left as it is, with a reason
+class Stopped extends Error {}   // user pressed cancel
+
+/* ========== 2. MP4 reading ========== */
+const str = (u, o, n = 4) => String.fromCharCode(...u.subarray(o, o + n));
+const view = u => new DataView(u.buffer, u.byteOffset, u.byteLength);
+
+function boxes(u, start = 0, end = u.length) {
+  const out = [], v = view(u);
+  let p = start;
+  while (p + 8 <= end) {
+    let size = v.getUint32(p), head = 8;
+    if (size === 1) { size = Number(v.getBigUint64(p + 8)); head = 16; }
+    else if (size === 0) size = end - p;
+    if (size < head || p + size > end) break;
+    out.push({ type: str(u, p + 4), raw: u.subarray(p, p + size), data: u.subarray(p + head, p + size) });
+    p += size;
+  }
+  return out;
+}
+const child = (box, type) => box && boxes(box.data).find(b => b.type === type);
+const path = (box, ...types) => types.reduce(child, box);
+
+async function readMoov(file) {
+  let p = 0, moov = null;
+  while (p + 8 <= file.size) {
+    const h = new Uint8Array(await file.slice(p, p + 16).arrayBuffer());
+    const v = view(h);
+    let size = v.getUint32(0);
+    const type = str(h, 4);
+    if (size === 1) size = Number(v.getBigUint64(8));
+    else if (size === 0) size = file.size - p;
+    if (size < 8) break;
+    if (type === 'moof') throw new Skip('This kind of MP4 (fragmented) is not supported yet');
+    if (type === 'moov') {
+      if (size > 80e6 || p + size > file.size) throw new Skip('The video index could not be read');
+      moov = boxes(new Uint8Array(await file.slice(p, p + size).arrayBuffer()))[0];
+    }
+    p += size;
+  }
+  if (!moov) throw new Skip('Only MP4 and MOV videos can be compressed');
+  return moov;
+}
+
+function parseTrack(trak, movieScale) {
+  const mdia = child(trak, 'mdia'), hdlr = child(mdia, 'hdlr'), mdhd = child(mdia, 'mdhd');
+  const stbl = path(mdia, 'minf', 'stbl'), tkhd = child(trak, 'tkhd');
+  const kind = str(hdlr.data, 8);
+  const md = view(mdhd.data), v1 = mdhd.data[0] === 1;
+  const scale = md.getUint32(v1 ? 20 : 12);
+  const tk = tkhd.data, tkBase = tk[0] === 1 ? 52 : 40;
+  const t = { kind, scale, matrix: tk.slice(tkBase, tkBase + 36), dims: tk.slice(tkBase + 36, tkBase + 44),
+    stsd: child(stbl, 'stsd'), lang: md.getUint16(v1 ? 32 : 20), emptyEdit: 0, mediaTime: 0 };
+
+  const elst = path(trak, 'edts', 'elst');
+  if (elst) {
+    const e = view(elst.data), long = elst.data[0] === 1, n = e.getUint32(4);
+    let p = 8;
+    for (let i = 0; i < n; i++, p += long ? 20 : 12) {
+      const dur = long ? Number(e.getBigUint64(p)) : e.getUint32(p);
+      const time = long ? Number(e.getBigInt64(p + 8)) : e.getInt32(p + 4);
+      if (time === -1) t.emptyEdit += dur / movieScale;
+      else { t.mediaTime = time; break; }
+    }
+  }
+
+  const get = name => { const b = child(stbl, name); return b && view(b.data); };
+  const stsz = get('stsz'), stts = get('stts'), stsc = get('stsc'), ctts = get('ctts'), stss = get('stss');
+  const stco = get('stco'), co64 = get('co64');
+  if (!stsz || !stts || !stsc || !(stco || co64)) throw new Skip('This video layout is not supported');
+  const count = stsz.getUint32(8), fixed = stsz.getUint32(4);
+  if (count > 2e6) throw new Skip('This video is too long');
+  const s = Array.from({ length: count }, (_, i) => ({ size: fixed || stsz.getUint32(12 + i * 4), cto: 0, key: !stss }));
+
+  let k = 0, dts = 0;
+  for (let i = 0, n = stts.getUint32(4); i < n; i++) {
+    const c = stts.getUint32(8 + i * 8), d = stts.getUint32(12 + i * 8);
+    for (let j = 0; j < c && k < count; j++, k++) { s[k].dts = dts; s[k].dur = d; dts += d; }
+  }
+  if (ctts) {
+    k = 0;
+    for (let i = 0, n = ctts.getUint32(4); i < n; i++) {
+      const c = ctts.getUint32(8 + i * 8), o = ctts.getInt32(12 + i * 8);
+      for (let j = 0; j < c && k < count; j++, k++) s[k].cto = o;
+    }
+  }
+  if (stss) for (let i = 0, n = stss.getUint32(4); i < n; i++) { const x = s[stss.getUint32(8 + i * 4) - 1]; if (x) x.key = true; }
+
+  const chunks = (stco || co64).getUint32(4), runs = stsc.getUint32(4);
+  k = 0;
+  for (let r = 0; r < runs; r++) {
+    const first = stsc.getUint32(8 + r * 12), per = stsc.getUint32(12 + r * 12);
+    if (stsc.getUint32(16 + r * 12) !== 1) throw new Skip('Videos with mixed formats are not supported');
+    const last = r + 1 < runs ? stsc.getUint32(8 + (r + 1) * 12) - 1 : chunks;
+    for (let c = first; c <= last; c++) {
+      let off = stco ? stco.getUint32(8 + (c - 1) * 4) : Number(co64.getBigUint64(8 + (c - 1) * 8));
+      for (let j = 0; j < per && k < count; j++, k++) { s[k].off = off; off += s[k].size; }
+    }
+  }
+  if (k !== count || !count) throw new Skip('The video file is incomplete');
+  t.samples = s; t.duration = dts;
+  return t;
+}
+
+function videoInfo(t) {
+  const entry = boxes(t.stsd.data, 8)[0];
+  const ev = view(entry.data);
+  const inner = boxes(entry.data, 78);
+  const find = n => inner.find(b => b.type === n);
+  const hex = n => n.toString(16).padStart(2, '0');
+  let codec, description;
+  if (find('avcC')) {
+    const c = find('avcC').data;
+    codec = 'avc1.' + hex(c[1]) + hex(c[2]) + hex(c[3]); description = c;
+    if (c[1] >= 110) throw new Skip('10-bit video was left unchanged to protect its colours');
+  } else if (find('hvcC')) {
+    const c = find('hvcC').data, v = view(c);
+    const profile = c[1] & 31;
+    if (profile !== 1) throw new Skip('10-bit or HDR video was left unchanged to protect its colours');
+    let compat = v.getUint32(2), rev = 0;
+    for (let i = 0; i < 32; i++) { rev = (rev << 1) | (compat & 1); compat >>>= 1; }
+    const cons = Array.from(c.subarray(6, 12));
+    while (cons.length && !cons[cons.length - 1]) cons.pop();
+    codec = ['hvc1', ['', 'A', 'B', 'C'][c[1] >> 6] + profile, (rev >>> 0).toString(16).toUpperCase(),
+      ((c[1] & 32) ? 'H' : 'L') + c[12], ...cons.map(x => x.toString(16).toUpperCase())].join('.');
+    description = c;
+  } else if (find('vpcC')) {
+    const c = find('vpcC').data, two = n => String(n).padStart(2, '0');
+    if (c[6] >> 4 > 8) throw new Skip('10-bit or HDR video was left unchanged');
+    codec = `vp09.${two(c[4])}.${two(c[5])}.${two(c[6] >> 4)}`;
+  } else if (find('av1C')) {
+    const c = find('av1C').data;
+    if (c[2] & 0x60) throw new Skip('10-bit or HDR video was left unchanged');
+    codec = `av01.${c[1] >> 5}.${String(c[1] & 31).padStart(2, '0')}${c[2] >> 7 ? 'H' : 'M'}.08`; description = c;
+  } else throw new Skip('This video codec is not supported');
+
+  const colr = find('colr');
+  if (colr && ['nclx', 'nclc'].includes(str(colr.data, 0))) {
+    const transfer = view(colr.data).getUint16(6);
+    if (transfer === 16 || transfer === 18) throw new Skip('HDR video was left unchanged to protect its colours');
+  }
+  return { codec, description, width: ev.getUint16(24), height: ev.getUint16(26),
+    keep: inner.filter(b => b.type === 'colr' || b.type === 'pasp').map(b => b.raw) };
+}
+
+async function openMp4(file) {
+  const moov = await readMoov(file);
+  const mvhd = child(moov, 'mvhd');
+  const movieScale = view(mvhd.data).getUint32(mvhd.data[0] === 1 ? 20 : 12);
+  const traks = boxes(moov.data).filter(b => b.type === 'trak');
+  const kinds = traks.map(b => str(path(b, 'mdia', 'hdlr').data, 8));
+  if (kinds.some(k => k === 'sbtl' || k === 'subt' || k === 'text'))
+    throw new Skip('Left unchanged: its subtitle or text track would be lost');
+  if (kinds.filter(k => k === 'vide').length !== 1) throw new Skip('The file needs exactly one video track');
+  const tracks = traks.filter((_, i) => kinds[i] === 'vide' || kinds[i] === 'soun').map(b => parseTrack(b, movieScale));
+  const video = tracks.find(t => t.kind === 'vide');
+  const audio = tracks.filter(t => t.kind === 'soun');
+  Object.assign(video, videoInfo(video));
+
+  // Presentation time of every frame in microseconds, starting at zero.
+  const first = video.samples.reduce((m, s) => Math.min(m, s.dts + s.cto), Infinity);
+  for (const s of video.samples) s.us = Math.round((s.dts + s.cto - first) * 1e6 / video.scale);
+  video.startDelay = Math.max(0, video.emptyEdit + (first - video.mediaTime) / video.scale);
+  video.seconds = video.duration / video.scale;
+  if (!(video.seconds > 0)) throw new Skip('The video length is unknown');
+  video.fps = video.samples.length / video.seconds;
+  video.bitrate = video.samples.reduce((n, s) => n + s.size, 0) * 8 / video.seconds;
+  return { file, video, audio, udta: child(moov, 'udta') };
+}
+
+/* Reads samples through an 8 MB window so large files never sit fully in memory. */
+function reader(file) {
+  let start = 0, buf = new Uint8Array(0);
+  return async s => {
+    if (s.off < start || s.off + s.size > start + buf.length) {
+      start = s.off;
+      buf = new Uint8Array(await file.slice(start, start + Math.max(8 << 20, s.size)).arrayBuffer());
+      if (buf.length < s.size) throw new Skip('The video file is incomplete');
+    }
+    return buf.subarray(s.off - start, s.off - start + s.size);
+  };
+}
+
+/* ========== 3. MP4 writing ========== */
+function concat(parts) {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+const u32 = (...n) => { const u = new Uint8Array(n.length * 4), v = view(u); n.forEach((x, i) => v.setUint32(i * 4, x >>> 0)); return u; };
+const u16 = (...n) => { const u = new Uint8Array(n.length * 2), v = view(u); n.forEach((x, i) => v.setUint16(i * 2, x)); return u; };
+const text = s => Uint8Array.from(s, c => c.charCodeAt(0));
+const box = (type, ...parts) => { const body = concat(parts); return concat([u32(body.length + 8), text(type), body]); };
+const full = (type, version, flags, ...parts) => box(type, u32(version * 0x1000000 + flags), ...parts);
+const runs = values => { const r = []; for (const v of values) { const l = r[r.length - 1]; if (l && l[1] === v) l[0]++; else r.push([1, v]); } return r; };
+const MOVIE_SCALE = 1000;
+
+/* track: {kind, scale, matrix, dims, lang, stsd, samples:[{size,dur,cto,key,t,blob,at}], edits:[[ms, mediaTime]]} */
+function buildMoov(tracks, chunksOf, udta) {
+  let longest = 0;
+  const traks = tracks.map((t, i) => {
+    const s = t.samples, media = s.reduce((n, x) => n + x.dur, 0);
+    const shown = t.edits.reduce((n, e) => n + e[0], 0);
+    longest = Math.max(longest, shown);
+    const chunks = chunksOf[i];
+    const stsc = [];
+    chunks.forEach((c, n) => { if (!stsc.length || stsc[stsc.length - 1][1] !== c.count) stsc.push([n + 1, c.count]); });
+    const table = [
+      t.stsd,
+      full('stts', 0, 0, u32(runs(s.map(x => x.dur)).length, ...runs(s.map(x => x.dur)).flat())),
+      full('stsc', 0, 0, u32(stsc.length, ...stsc.flatMap(r => [r[0], r[1], 1]))),
+      full('stsz', 0, 0, u32(0, s.length), u32Array(s.map(x => x.size))),
+      full('stco', 0, 0, u32(chunks.length), u32Array(chunks.map(c => c.offset)))
+    ];
+    if (s.some(x => x.cto)) {
+      const r = runs(s.map(x => x.cto));
+      table.push(full('ctts', 1, 0, u32(r.length), u32Array(r.flat())));
+    }
+    if (s.some(x => !x.key)) {
+      const keys = s.flatMap((x, n) => x.key ? [n + 1] : []);
+      table.push(full('stss', 0, 0, u32(keys.length), u32Array(keys)));
+    }
+    const isVideo = t.kind === 'vide';
+    const header = isVideo ? full('vmhd', 0, 1, u16(0, 0, 0, 0)) : full('smhd', 0, 0, u16(0, 0));
+    return box('trak',
+      full('tkhd', 0, 3, u32(0, 0, i + 1, 0, shown, 0, 0), u16(0, 0, isVideo ? 0 : 0x100, 0), t.matrix, t.dims),
+      box('edts', full('elst', 0, 0, u32(t.edits.length), ...t.edits.map(e => concat([u32(e[0], e[1]), u16(1, 0)])))),
+      box('mdia',
+        full('mdhd', 0, 0, u32(0, 0, t.scale, media), u16(t.lang, 0)),
+        full('hdlr', 0, 0, u32(0), text(t.kind), u32(0, 0, 0), text('media\0')),
+        box('minf', header, box('dinf', full('dref', 0, 0, u32(1), full('url ', 0, 1))), box('stbl', ...table))));
+  });
+  const identity = u32(0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000);
+  return box('moov',
+    full('mvhd', 0, 0, u32(0, 0, MOVIE_SCALE, longest, 0x10000), u16(0x100, 0), u32(0, 0), identity,
+      u32(0, 0, 0, 0, 0, 0, tracks.length + 1)),
+    ...traks, ...(udta ? [udta.raw] : []));
+}
+function u32Array(a) { const u = new Uint8Array(a.length * 4), v = view(u); for (let i = 0; i < a.length; i++) v.setUint32(i * 4, a[i] >>> 0); return u; }
+
+/* Interleaves tracks in half-second chunks and returns one fast-start MP4 Blob. */
+function writeMp4(tracks, udta) {
+  const all = [];
+  tracks.forEach((t, track) => {
+    let dts = 0, cur = null;
+    for (const s of t.samples) {
+      const slot = Math.floor(dts / t.scale * 2);
+      if (!cur || cur.slot !== slot) all.push(cur = { track, slot, count: 0, samples: [] });
+      cur.count++; cur.samples.push(s); dts += s.dur;
+    }
+  });
+  all.sort((a, b) => a.slot - b.slot || a.track - b.track);
+  const chunksOf = tracks.map(() => []);
+  all.forEach(c => chunksOf[c.track].push(c));
+  all.forEach(c => c.offset = 0);
+
+  // Join neighbouring byte ranges so the final Blob has fewer pieces.
+  const pieces = [];
+  let bytes = 0;
+  for (const c of all) for (const s of c.samples) {
+    const last = pieces[pieces.length - 1];
+    if (last && last.blob === s.blob && last.end === s.at) last.end += s.size;
+    else pieces.push({ blob: s.blob, start: s.at, end: s.at + s.size });
+    bytes += s.size;
+  }
+  if (bytes > 4.2e9) throw new Skip('The result would be larger than 4 GB');
+
+  const ftyp = box('ftyp', text('isom'), u32(0x200), text('isomiso2mp41'));
+  let offset = ftyp.length + buildMoov(tracks, chunksOf, udta).length + 8;
+  for (const c of all) { c.offset = offset; offset += c.samples.reduce((n, s) => n + s.size, 0); }
+  const moov = buildMoov(tracks, chunksOf, udta);
+  return new Blob([ftyp, moov, u32(bytes + 8), text('mdat'), ...pieces.map(p => p.blob.slice(p.start, p.end))], { type: 'video/mp4' });
+}
+
+/* ========== 4. Decoding, encoding, quality check ========== */
+function waiter() {
+  let wake = null;
+  return {
+    ping() { if (wake) { wake(); wake = null; } },
+    sleep() { return new Promise(r => { wake = r; setTimeout(r, 30); }); }
+  };
+}
+
+/* Decodes samples [from, to) and calls onFrame for each. The caller does not close frames. */
+async function decodeRange(src, from, to, onFrame, job, busy = () => 0) {
+  const { video } = src, read = reader(src.file), w = waiter(), frames = [];
+  let error = null, flushed = false, flushing = false;
+  const dec = new VideoDecoder({
+    output: f => { frames.push(f); w.ping(); },
+    error: e => { error = e; w.ping(); }
+  });
+  try {
+    const config = { codec: video.codec, codedWidth: video.width, codedHeight: video.height };
+    if (video.description) config.description = video.description;
+    if (!(await VideoDecoder.isConfigSupported(config)).supported)
+      throw new Skip('This browser cannot play-decode this video');
+    dec.configure(config);
+    dec.ondequeue = () => w.ping();
+    let i = from, lastMove = Date.now();
+    while (!flushed || frames.length) {
+      if (job.stopped) throw new Stopped();
+      if (error) throw error;
+      if (frames.length && busy() < 8) {
+        const f = frames.shift();
+        try { await onFrame(f); } finally { f.close(); }
+        lastMove = Date.now();
+      } else if (i < to && dec.decodeQueueSize < 8 && frames.length < 6) {
+        const s = video.samples[i++];
+        dec.decode(new EncodedVideoChunk({ type: s.key ? 'key' : 'delta', timestamp: s.us, data: await read(s) }));
+        lastMove = Date.now();
+      } else if (i >= to && !flushing) {
+        flushing = true;
+        dec.flush().then(() => { flushed = true; w.ping(); }, e => { error = error || e; w.ping(); });
+      } else {
+        if (Date.now() - lastMove > 60000) throw new Error('Video processing stalled');
+        await w.sleep();
+      }
+    }
+  } finally {
+    frames.forEach(f => f.close());
+    if (dec.state !== 'closed') dec.close();
+  }
+}
+
+async function encoderConfig(kind, width, height, bitrate, framerate) {
+  const levels = ['1f', '28', '2a', '32', '33', '34', '3c'];
+  const list = kind === 'hevc'
+    ? ['93', '120', '150', '153', '156', '180'].map(l => `hvc1.1.6.L${l}.B0`)
+    : ['6400', '4d00', '4200'].flatMap(p => levels.map(l => 'avc1.' + p + l));
+  for (const codec of list) {
+    const c = { codec, width, height, bitrate: Math.round(bitrate), framerate, bitrateMode: 'variable', latencyMode: 'quality' };
+    c[kind === 'hevc' ? 'hevc' : 'avc'] = { format: kind === 'hevc' ? 'hevc' : 'avc' };
+    try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c; } catch (e) { /* try next */ }
+  }
+  throw new Skip('This device cannot encode video at this resolution');
+}
+
+/* Re-encodes samples [from, to). Returns encoded samples stored in disk-friendly Blobs. */
+async function transcode(src, from, to, kind, bitrate, job, onSource) {
+  const out = [];
+  let enc = null, error = null, description = null, parts = [], held = 0, lastKey = -Infinity;
+  const pack = () => {
+    if (!parts.length) return;
+    const blob = new Blob(parts); let at = 0;
+    for (let i = out.length - parts.length; i < out.length; i++) { out[i].blob = blob; out[i].at = at; at += out[i].size; }
+    parts = []; held = 0;
+  };
+  try {
+    await decodeRange(src, from, to, async frame => {
+      if (!enc) {
+        if (frame.displayWidth % 2 || frame.displayHeight % 2) throw new Skip('Videos with odd pixel sizes are not supported');
+        const config = await encoderConfig(kind, frame.displayWidth, frame.displayHeight, bitrate, Math.round(src.video.fps) || 30);
+        enc = new VideoEncoder({
+          output: (chunk, meta) => {
+            if (meta?.decoderConfig?.description) {
+              const d = meta.decoderConfig.description;
+              const next = new Uint8Array(ArrayBuffer.isView(d) ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d.slice(0));
+              if (description && (next.length !== description.length || next.some((x, i) => x !== description[i])))
+                error = new Skip('The encoder changed settings midway, so the original was kept');
+              description = description || next;
+            }
+            const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data);
+            parts.push(data); held += data.length;
+            out.push({ size: data.length, us: chunk.timestamp, key: chunk.type === 'key' });
+            if (held > 16 << 20) pack();
+          },
+          error: e => { error = e; }
+        });
+        enc.configure(config);
+      }
+      if (error) throw error;
+      if (onSource) onSource(frame);
+      const keyFrame = frame.timestamp - lastKey >= 2e6;
+      if (keyFrame) lastKey = frame.timestamp;
+      enc.encode(frame, { keyFrame });
+    }, job, () => enc ? enc.encodeQueueSize : 0);
+    if (!enc) throw new Skip('No frames were found in the video');
+    await enc.flush();
+    if (error) throw error;
+    pack();
+  } finally {
+    if (enc && enc.state !== 'closed') enc.close();
+  }
+  if (!description) throw new Skip('The encoder did not return required data');
+  return { samples: out, description };
+}
+
+/* Brightness of five full-resolution patches of a frame. */
+const canvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(256, 256) : null;
+function patches(frame) {
+  const g = canvas.getContext('2d', { willReadFrequently: true });
+  const w = frame.displayWidth, h = frame.displayHeight, pw = Math.min(256, w), ph = Math.min(256, h);
+  return [[.5, .5], [.2, .2], [.8, .2], [.2, .8], [.8, .8]].map(([x, y]) => {
+    g.drawImage(frame, Math.round((w - pw) * x), Math.round((h - ph) * y), pw, ph, 0, 0, pw, ph);
+    const d = g.getImageData(0, 0, pw, ph).data, l = new Float32Array(pw * ph);
+    for (let i = 0; i < l.length; i++) l[i] = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2];
+    return { l, w: pw, h: ph };
+  });
+}
+function ssim(a, b) {
+  let sum = 0, n = 0;
+  for (let y = 0; y + 8 <= a.h; y += 8) for (let x = 0; x + 8 <= a.w; x += 8) {
+    let ma = 0, mb = 0, va = 0, vb = 0, cov = 0;
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const p = (y + j) * a.w + x + i; ma += a.l[p]; mb += b.l[p]; }
+    ma /= 64; mb /= 64;
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
+      const p = (y + j) * a.w + x + i, da = a.l[p] - ma, db = b.l[p] - mb; va += da * da; vb += db * db; cov += da * db;
+    }
+    va /= 63; vb /= 63; cov /= 63;
+    sum += (2 * ma * mb + 6.5025) * (2 * cov + 58.5225) / ((ma * ma + mb * mb + 6.5025) * (va + vb + 58.5225)); n++;
+  }
+  return n ? sum / n : 0;
+}
+const frameScore = (a, b) => a.reduce((s, p, i) => s + ssim(p, b[i]), 0) / a.length;
+
+/* Turns encoder output into a video track. Handles reordered (B) frames too. */
+function videoTrack(src, result, kind) {
+  const v = src.video, scale = 90000;
+  const samples = result.samples.map(s => ({ ...s, pts: Math.round(s.us * scale / 1e6) }));
+  const order = samples.map(s => s.pts).sort((a, b) => a - b);
+  const lastDur = Math.max(1, Math.round(v.samples[v.samples.length - 1].dur * scale / v.scale));
+  samples.forEach((s, i) => {
+    s.cto = s.pts - order[i];
+    s.dur = i + 1 < order.length ? order[i + 1] - order[i] : lastDur;
+  });
+  const type = kind === 'hevc' ? 'hvc1' : 'avc1';
+  const head = new Uint8Array(78), h = view(head);
+  h.setUint16(6, 1); h.setUint16(24, v.width); h.setUint16(26, v.height);
+  h.setUint32(28, 0x480000); h.setUint32(32, 0x480000); h.setUint16(40, 1); h.setUint16(74, 24); h.setUint16(76, 0xffff);
+  const stsd = full('stsd', 0, 0, u32(1),
+    box(type, head, box(kind === 'hevc' ? 'hvcC' : 'avcC', result.description), ...v.keep));
+  const total = samples.reduce((n, s) => n + s.dur, 0);
+  const delay = Math.round(v.startDelay * MOVIE_SCALE);
+  const edits = [[Math.round(total * MOVIE_SCALE / scale), 0]];
+  if (delay > 0) edits.unshift([delay, 0xffffffff]);
+  return { kind: 'vide', scale, matrix: v.matrix, dims: v.dims, lang: v.lang, stsd, samples, edits };
+}
+
+/* Audio is copied byte for byte, so it loses nothing. */
+function audioTrack(file, a) {
+  const samples = a.samples.map(s => ({ size: s.size, dur: s.dur, cto: s.cto, key: s.key, blob: file, at: s.off }));
+  const delay = Math.round(a.emptyEdit * MOVIE_SCALE);
+  const edits = [[Math.round((a.duration - a.mediaTime) * MOVIE_SCALE / a.scale), a.mediaTime]];
+  if (delay > 0) edits.unshift([delay, 0xffffffff]);
+  return { kind: 'soun', scale: a.scale, matrix: a.matrix, dims: a.dims, lang: a.lang, stsd: a.stsd.raw, samples, edits };
+}
+
+/* Encodes three short parts first to see whether this bitrate keeps the quality. */
+async function trial(src, kind, bitrate, job) {
+  const s = src.video.samples, scores = [];
+  let used = -1;
+  for (const at of [0.1, 0.5, 0.85]) {
+    let from = Math.floor(s.length * at);
+    while (from > 0 && !s[from].key) from--;
+    if (from <= used) continue;
+    const to = Math.min(s.length, from + 30);
+    used = to;
+    const originals = new Map();
+    let n = 0;
+    const result = await transcode(src, from, to, kind, bitrate, job,
+      f => { if (n++ % 6 === 3) originals.set(f.timestamp, patches(f)); });
+    const shift = Math.min(...result.samples.map(x => x.us));
+    const mini = videoTrack(src, { ...result, samples: result.samples.map(x => ({ ...x, us: x.us - shift })) }, kind);
+    mini.edits = [[mini.edits[mini.edits.length - 1][0], 0]];
+    const check = await openMp4(writeMp4([mini]));
+    await decodeRange(check, 0, check.video.samples.length, f => {
+      // Match by time; allow for rounding between the two clocks.
+      for (const [t, p] of originals) if (Math.abs(t - shift - f.timestamp) < 100) { scores.push(frameScore(p, patches(f))); originals.delete(t); break; }
+    }, job);
+  }
+  if (!scores.length) throw new Skip('Quality could not be checked, so the original was kept');
+  return scores.reduce((a, b) => a + b, 0) / scores.length;
+}
+
+/* Checks the finished file: opens it again and compares frames across the whole video. */
+async function verify(src, blob, originals, job) {
+  const out = await openMp4(blob);
+  if (out.video.samples.length !== src.video.samples.length || out.audio.length !== src.audio.length) return null;
+  const s = out.video.samples, scores = [];
+  for (const [us, p] of originals) {
+    let hit = 0, best = Infinity;
+    s.forEach((x, i) => { const d = Math.abs(x.us - us); if (d < best) { best = d; hit = i; } });
+    const wanted = s[hit].us;
+    let from = hit;
+    while (from > 0 && !s[from].key) from--;
+    await decodeRange(out, from, Math.min(s.length, hit + 4), f => {
+      if (f.timestamp === wanted) scores.push(frameScore(p, patches(f)));
+    }, job);
+  }
+  if (scores.length < originals.size) return null;
+  return { mean: scores.reduce((a, b) => a + b, 0) / scores.length, low: Math.min(...scores) };
+}
+
+/* The whole decision: test, compress, verify, or leave the file as it is.
+   targetBytes > 0 means "fit under this size": quality is then allowed to drop. */
+async function compressVideo(file, level, kind, job, status, targetBytes) {
+  status('Reading video', 0);
+  const src = await openMp4(file), v = src.video;
+  let bitrate, cap, need = LEVELS[level].ssim;
+  if (targetBytes) {
+    if (file.size <= targetBytes) throw new Skip('Already under your target size');
+    const audioBytes = src.audio.reduce((n, a) => n + a.samples.reduce((m, s) => m + s.size, 0), 0);
+    bitrate = (targetBytes * 0.93 - audioBytes) * 8 / v.seconds;
+    if (bitrate / (v.width * v.height * v.fps) < 0.012) throw new Skip('This video is too long to fit that size and stay watchable');
+    cap = bitrate;
+  } else {
+    const preset = presetBitrate(v.width, v.height, v.fps, level, kind);
+    if (v.bitrate <= preset) throw new Skip('Already well compressed. Shrinking more would hurt quality, so it was left unchanged');
+    cap = v.bitrate * MAX_OF_SOURCE;
+    bitrate = Math.min(preset, cap);
+    status('Testing quality on short parts', 0.01);
+    while (await trial(src, kind, bitrate, job) < need) {
+      if (bitrate >= cap * 0.999) throw new Skip('It cannot get smaller at this quality, so it was left unchanged');
+      bitrate = Math.min(cap, bitrate * RETRY_BOOST);
+      status('Testing again at higher quality', 0.03);
+    }
+  }
+
+  const total = v.samples.length;
+  const marks = new Set(Array.from({ length: 8 }, (_, i) => Math.floor(total * (i + .5) / 8)));
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const originals = new Map();
+    let n = 0;
+    const started = Date.now();
+    const result = await transcode(src, 0, total, kind, bitrate, job, f => {
+      if (marks.has(n)) originals.set(f.timestamp, patches(f));
+      if (++n % 10 === 0) {
+        const left = (Date.now() - started) / n * (total - n) / 1000;
+        status(`Compressing ${Math.round(n / total * 100)}% · about ${left > 90 ? Math.ceil(left / 60) + ' min' : Math.ceil(left) + ' sec'} left`, 0.05 + 0.85 * n / total);
+      }
+    });
+    status('Checking the result', 0.93);
+    const blob = writeMp4([videoTrack(src, result, kind), ...src.audio.map(a => audioTrack(file, a))], src.udta);
+    if (targetBytes && blob.size > targetBytes) { bitrate *= targetBytes / blob.size * 0.92; continue; }
+    if (blob.size > file.size * (1 - MIN_SAVING)) throw new Skip('It saved less than 10%, so keep your original');
+    const q = await verify(src, blob, originals, job);
+    if (q && (targetBytes || (q.mean >= need && q.low >= need - 0.04))) return { blob, score: q.mean, ext: 'mp4' };
+    if (targetBytes || bitrate >= cap * 0.999) break;
+    bitrate = Math.min(cap, bitrate * RETRY_BOOST);
+  }
+  throw new Skip(targetBytes ? 'This device could not reach that size' : 'The final quality check did not pass, so the original was kept');
+}
+
+/* ========== 5. Images ========== */
+const IMG = { best: .965, mid: .95, small: .93 };
+const tick = () => new Promise(r => setTimeout(r));
+const alive = job => { if (job.stopped) throw new Stopped(); };
+
+async function sniff(file) {
+  const dec = new TextDecoder('latin1'), n = 256 * 1024;
+  const head = dec.decode(await file.slice(0, n).arrayBuffer());
+  const tail = file.size > n ? dec.decode(await file.slice(-n).arrayBuffer()) : '';
+  const all = head + tail;
+  if (/(MotionPhoto|MicroVideo)(="1"|>1<)|MotionPhoto_Data/.test(all)) throw new Skip('Motion photo left unchanged so its video part is not lost');
+  if (all.includes('hdrgm:Version')) throw new Skip('Ultra HDR photo left unchanged');
+  if (head.startsWith('GIF8')) throw new Skip('GIF images are left unchanged');
+  if ((head.startsWith('\x89PNG') && head.includes('acTL')) || (head.startsWith('RIFF') && head.slice(0, 64).includes('ANIM')))
+    throw new Skip('Animated image left unchanged');
+  if (head.startsWith('\x89PNG') && head.charCodeAt(24) === 16) throw new Skip('16-bit PNG left unchanged');
+  return { wide: all.replace(/\0/g, '').includes('Display P3') };
+}
+
+/* Copies camera data from a JPEG. Orientation is reset because pixels are already upright. */
+async function readExif(file, removeLocation) {
+  const u = new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer());
+  if (u[0] !== 0xff || u[1] !== 0xd8) return null;
+  let p = 2;
+  while (p + 10 < u.length && u[p] === 0xff) {
+    const len = (u[p + 2] << 8) | u[p + 3];
+    if (u[p + 1] === 0xe1 && str(u, p + 4) === 'Exif') {
+      const seg = u.slice(p, p + 2 + len);
+      try {
+        const t = seg.subarray(10), v = view(t), le = t[0] === 0x49;
+        const g16 = o => v.getUint16(o, le), g32 = o => v.getUint32(o, le);
+        const ifd = g32(4);
+        for (let i = 0; i < g16(ifd); i++) {
+          const e = ifd + 2 + i * 12, tag = g16(e);
+          if (tag === 0x0112) v.setUint16(e + 8, 1, le);
+          if (tag === 0x8825 && removeLocation) {
+            const gps = g32(e + 8), count = g16(gps);
+            for (let j = 0; j < count; j++) {
+              const x = gps + 2 + j * 12;
+              const bytes = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8][g16(x + 2)] * g32(x + 4);
+              if (bytes > 4) t.fill(0, g32(x + 8), g32(x + 8) + bytes);
+              t.fill(0, x, x + 12);
+            }
+            v.setUint16(gps, 0, le);
+          }
+        }
+      } catch (e) { return null; } // damaged metadata: leave it out
+      return seg;
+    }
+    p += 2 + len;
+  }
+  return null;
+}
+
+const toBlob = (c, type, q) => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Skip('This image is too large for this device')), type, q));
+
+function draw(bitmap, w, h, colorSpace) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { colorSpace, willReadFrequently: true });
+  g.imageSmoothingQuality = 'high'; g.drawImage(bitmap, 0, 0, w, h);
+  return c;
+}
+/* Luma of a grid of full-resolution patches (alpha is blended onto grey). */
+function imagePatches(canvasEl) {
+  const g = canvasEl.getContext('2d'), w = canvasEl.width, h = canvasEl.height;
+  const pw = Math.min(128, w), ph = Math.min(128, h), out = [];
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
+    const d = g.getImageData(Math.round((w - pw) * x / 4), Math.round((h - ph) * y / 4), pw, ph).data;
+    const l = new Float32Array(pw * ph);
+    for (let i = 0; i < l.length; i++) {
+      const a = d[i * 4 + 3] / 255;
+      l[i] = (.299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2]) * a + 128 * (1 - a);
+    }
+    out.push({ l, w: pw, h: ph });
+  }
+  return out;
+}
+
+async function compressImage(file, o, job, status, targetBytes) {
+  status('Reading photo', .05);
+  const { wide } = await sniff(file);
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch (e) { throw new Skip('This browser cannot open this image format (HEIC or RAW, for example)'); }
+  try {
+    if (bmp.width * bmp.height > 64e6) throw new Skip('This image is too large to process safely');
+    if (targetBytes && file.size <= targetBytes) throw new Skip('Already under your target size');
+    let scale = o.maxSide ? Math.min(1, o.maxSide / Math.max(bmp.width, bmp.height)) : 1;
+    const isJpeg = file.type === 'image/jpeg';
+    const webpOk = document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp');
+    let type = o.format === 'jpeg' ? 'image/jpeg' : o.format === 'webp' ? 'image/webp' : isJpeg ? 'image/jpeg' : 'image/webp';
+    if (type === 'image/webp' && !webpOk) type = 'image/jpeg';
+    const exif = isJpeg && type === 'image/jpeg' && o.keepInfo ? await readExif(file, o.removeLocation) : null;
+    const withExif = b => exif ? new Blob([b.slice(0, 2), exif, b.slice(2)], { type }) : b;
+
+    for (let round = 0; round < 8; round++) {
+      alive(job);
+      const w = Math.max(1, Math.round(bmp.width * scale)), h = Math.max(1, Math.round(bmp.height * scale));
+      const source = draw(bmp, w, h, wide ? 'display-p3' : 'srgb');
+      if (type === 'image/jpeg' && !isJpeg) {
+        const d = source.getContext('2d').getImageData(0, 0, w, h).data;
+        for (let i = 3; i < d.length; i += 4) if (d[i] < 255) throw new Skip('This image has transparency, which JPEG would lose. Choose WebP or Auto');
+      }
+      const ref = imagePatches(source);
+      let lo = targetBytes ? 40 : 60, hi = 95, best = null, step = 0;
+      while (lo <= hi) {
+        alive(job);
+        const q = (lo + hi) >> 1;
+        const blob = withExif(await toBlob(source, type, q / 100));
+        const out = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+        const score = frameScore(ref, imagePatches(draw(out, w, h, wide ? 'display-p3' : 'srgb')));
+        out.close();
+        // Target mode: highest quality that fits. Normal mode: smallest that looks the same.
+        if (targetBytes) { if (blob.size <= targetBytes) { best = { blob, score }; lo = q + 1; } else hi = q - 1; }
+        else if (score >= IMG[o.level]) { best = { blob, score }; hi = q - 1; } else lo = q + 1;
+        status('Finding the best setting', Math.min(.95, .15 + .12 * ++step));
+        await tick();
+      }
+      if (best) {
+        if (best.blob.size > file.size * .9) break;
+        return { ...best, ext: type === 'image/jpeg' ? 'jpg' : 'webp', note: scale < 1 ? `Resized to ${w} × ${h}` : '' };
+      }
+      if (!targetBytes) break;
+      scale *= .8; // still too big: reduce the picture size and try again
+      status('Making the picture smaller to fit', .2);
+    }
+    throw new Skip('Already well compressed. It was left unchanged');
+  } finally { bmp.close(); }
+}
+
+/* ========== 6. Any file: lossless ZIP ========== */
+const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+const crcAdd = (c, d) => { for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8); return c; };
+const le = (...pairs) => { const u = new Uint8Array(pairs.reduce((n, p) => n + p[0], 0)), v = view(u); let o = 0; for (const [n, x] of pairs) { n === 2 ? v.setUint16(o, x, true) : v.setUint32(o, x >>> 0, true); o += n; } return u; };
+
+/* entries: [{name, blob}] ; deflate=false only stores (used for files already compressed). */
+async function makeZip(entries, deflate, job = {}, status = () => {}) {
+  const parts = [], central = [], used = new Set();
+  let offset = 0, done = 0;
+  const all = entries.reduce((n, e) => n + e.blob.size, 0);
+  if (all > 3.9e9 || entries.length > 65000) throw new Skip('ZIP files here are limited to about 3.9 GB');
+  for (const e of entries) {
+    let label = e.name.replace(/[\\/]/g, '_'), i = 2;
+    while (used.has(label)) label = e.name.replace(/(\.\w+)?$/, ` (${i++})$1`);
+    used.add(label);
+    const name = new TextEncoder().encode(label);
+    let crc = 0xffffffff, packed = [], held = [], heldSize = 0, size = 0;
+    const flush = () => { if (held.length) { packed.push(new Blob(held)); held = []; heldSize = 0; } };
+    const keep = d => { held.push(d); heldSize += d.length; size += d.length; if (heldSize > 8 << 20) flush(); };
+    const zip = deflate ? new CompressionStream('deflate-raw') : null;
+    const writer = zip && zip.writable.getWriter();
+    const drain = zip && (async () => { const r = zip.readable.getReader(); for (;;) { const x = await r.read(); if (x.done) return; keep(x.value); } })();
+    for (let p = 0; p < e.blob.size; p += 1 << 20) {
+      alive(job);
+      const d = new Uint8Array(await e.blob.slice(p, p + (1 << 20)).arrayBuffer());
+      crc = crcAdd(crc, d);
+      if (writer) { await writer.ready; await writer.write(d); } else keep(d);
+      done += d.length; status(`Packing ${Math.round(done / all * 100)}%`, done / all * .97);
+      await tick();
+    }
+    if (writer) { await writer.close(); await drain; }
+    flush();
+    crc = (crc ^ 0xffffffff) >>> 0;
+    const d = new Date(), time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    const common = [[2, 20], [2, 0x800], [2, deflate ? 8 : 0], [2, time], [2, date], [4, crc], [4, size], [4, e.blob.size], [2, name.length], [2, 0]];
+    parts.push(le([4, 0x04034b50], ...common), name, ...packed);
+    central.push(le([4, 0x02014b50], [2, 20], ...common, [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]), name);
+    offset += 30 + name.length + size;
+  }
+  const dirSize = central.reduce((n, x) => n + x.length, 0);
+  return new Blob([...parts, ...central, le([4, 0x06054b50], [2, 0], [2, 0], [2, entries.length], [2, entries.length], [4, dirSize], [4, offset], [2, 0])], { type: 'application/zip' });
+}
+
+async function compressFile(file, job, status) {
+  if (!('CompressionStream' in window)) throw new Skip('Update your browser to compress files');
+  const blob = await makeZip([{ name: file.name, blob: file }], true, job, status);
+  if (blob.size > file.size * .95) throw new Skip('This file is already compressed. A ZIP would not make it meaningfully smaller');
+  return { blob, ext: 'zip', note: 'Lossless. Unzip to get the exact original' };
+}
+
+/* ========== 7. State ========== */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('squeeze.' + k)) ?? d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('squeeze.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+};
+const opts = Object.assign({ name: '', theme: 'system', level: 'best', target: 0, format: 'auto', maxSide: 0, codec: 'avc', keepInfo: true, removeLocation: false }, store.get('opts', {}));
+let history_ = store.get('history', []);
+const tasks = [];
+let screen = 'home', chain = Promise.resolve(), pendingFiles = [], wake = null, hevcOk = false;
+let downloads; // set when the page runs inside the Claude viewer
+const videoReady = () => window.isSecureContext && 'VideoEncoder' in window && 'VideoDecoder' in window;
+
+const size = n => n >= 1073741824 ? (n / 1073741824).toFixed(2) + ' GB' : n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n >= 1024 ? Math.round(n / 1024) + ' KB' : Math.round(n) + ' B';
+const kindOf = f => f.type.startsWith('video/') || /\.(mp4|mov|m4v|mkv|webm|avi|3gp)$/i.test(f.name) ? 'video'
+  : f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name) ? 'image' : 'file';
+
+const PATHS = {
+  home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', tasks: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  history: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2', settings: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 4v6M10 14v6',
+  plus: 'M12 5v14M5 12h14', video: 'M3 6h12v12H3zM15 10l6-3v10l-6-3', image: 'M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6M15.5 9h.01',
+  file: 'M6 2h8l5 5v15H6zM14 2v5h5M10 12h5M10 16h5', down: 'M12 4v12M6 11l6 6 6-6M5 21h14',
+  shrink: 'M4 4l6 6M10 5v5H5M20 20l-6-6M14 19v-5h5M20 4l-6 6M14 5v5h5M4 20l6-6M10 19v-5H5',
+  star: 'M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z'
+};
+const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
+const COLORS = { video: 't1', image: 't2', file: 't3' };
+
+/* Small DOM builder: text is always set as text, never as HTML. */
+function h(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e[k] = v; else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v);
+  }
+  e.append(...kids.flat().filter(x => x !== null && x !== false && x !== undefined));
+  return e;
+}
+const button = (cls, label, onclick, svg) => h('button', { type: 'button', className: cls, onclick }, svg ? h('span', { html: icon(svg), style: 'display:flex' }) : null, label);
+const chips = (list, value, onPick) => h('div', { className: 'chips' }, list.map(([v, label]) => {
+  const b = button('', label, () => { onPick(v); [...b.parentNode.children].forEach(c => c.setAttribute('aria-pressed', c === b)); });
+  b.setAttribute('aria-pressed', v === value); return b;
+}));
+const badge = kind => h('span', { className: 'badge ' + COLORS[kind], html: icon(kind) });
+const setOpt = (k, v) => { opts[k] = v; store.set('opts', opts); };
+
+let toastTimer;
+function toast(msg) { $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 4500); }
+
+async function save(blob, filename) {
+  if (downloads) {
+    try { await downloads.save({ filename, data: blob }); }
+    catch (e) { if (e.code !== 'declined') toast(e.code === 'rate_limited' ? 'A save is already open. Finish it, then try again' : 'Saving did not work here. Open this page in Chrome and try again'); }
+    return;
+  }
+  const cap = window.Capacitor;
+  if (cap?.isNativePlatform?.() && cap.Plugins?.Filesystem) {
+    try {
+      const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+      const { Filesystem, Share } = cap.Plugins;
+      const out = await Filesystem.writeFile({ path: filename, data: b64, directory: 'CACHE' });
+      await Share.share({ title: filename, url: out.uri, dialogTitle: 'Save or share' });
+    } catch (e) { if (!/cancel/i.test(String(e?.message || e))) toast('Saving did not work: ' + (e?.message || e)); }
+    return;
+  }
+  const a = h('a', { href: URL.createObjectURL(blob), download: filename });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+
+/* ========== 8. Picking and running ========== */
+const pick = id => { $(id).value = ''; $(id).click(); };
+for (const id of ['pickVideo', 'pickImage', 'pickAny']) $(id).onchange = e => { pendingFiles = [...e.target.files]; if (pendingFiles.length) openSheet(); };
+
+function openSheet() {
+  const kinds = new Set(pendingFiles.map(kindOf));
+  const total = pendingFiles.reduce((n, f) => n + f.size, 0);
+  const part = (title, ...kids) => h('div', { className: 'card' }, h('h3', {}, title), kids);
+  const custom = h('input', { type: 'number', id: 'targetInput', min: 1, placeholder: 'Target size in MB', value: opts.target || '', inputMode: 'decimal', oninput: e => setOpt('target', Math.max(0, Number(e.target.value) || 0)) });
+  const media = kinds.has('video') || kinds.has('image');
+  $('sheetBody').replaceChildren(
+    h('div', {}, h('h2', {}, `${pendingFiles.length} file${pendingFiles.length > 1 ? 's' : ''} selected`),
+      h('p', { className: 'muted' }, `${size(total)} · ${pendingFiles[0].name}${pendingFiles.length > 1 ? ' and more' : ''}`)),
+    ...[
+      media && part('Quality', chips([['best', 'Best'], ['mid', 'Balanced'], ['small', 'Smallest']], opts.level, v => setOpt('level', v)),
+        h('p', { className: 'muted' }, 'Best keeps differences very hard to see.')),
+      media && part('Fit under a size (optional)', chips([[0, 'Off'], [16, '16 MB'], [25, '25 MB'], [100, '100 MB']], opts.target, v => { setOpt('target', v); custom.value = v || ''; }), custom,
+        h('p', { className: 'muted' }, 'Uses each file’s own limit. Quality can drop to reach it.')),
+      kinds.has('video') && hevcOk && part('Video format', chips([['avc', 'H.264 (plays everywhere)'], ['hevc', 'H.265 (smaller)']], opts.codec, v => setOpt('codec', v))),
+      kinds.has('video') && !videoReady() && h('p', { className: 'err' }, 'Video compression needs an up-to-date Chrome opened from an https link. Photos and files still work here.'),
+      kinds.has('image') && part('Photo options', chips([['auto', 'Auto'], ['jpeg', 'JPEG'], ['webp', 'WebP']], opts.format, v => setOpt('format', v)),
+        chips([[0, 'Original size'], [2048, '2048 px'], [1280, '1280 px']], opts.maxSide, v => setOpt('maxSide', v))),
+      kinds.has('file') && h('p', { className: 'muted' }, 'Documents and other files are packed into a lossless ZIP. PDFs, apps and archives often cannot shrink.')
+    ].filter(Boolean),
+    h('div', { className: 'actions' }, button('primary', 'Compress now', () => { $('sheet').hidden = true; start(pendingFiles); }, 'shrink'),
+      button('secondary', 'Cancel', () => $('sheet').hidden = true)));
+  $('sheet').hidden = false;
+}
+
+async function keepAwake(on) {
+  try {
+    if (on && !wake) wake = await navigator.wakeLock.request('screen');
+    if (!on && wake) { await wake.release(); wake = null; }
+  } catch (e) { wake = null; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && busyCount()) { wake = null; keepAwake(true); } });
+addEventListener('beforeunload', e => { if (busyCount()) { e.preventDefault(); e.returnValue = ''; } });
+const busyCount = () => tasks.filter(t => t.state === 'waiting' || t.state === 'running').length;
+
+function start(files) {
+  const o = { ...opts };
+  for (const file of files) queue({ file, o, kind: kindOf(file) });
+  go('tasks');
+}
+function queue({ file, o, kind }) {
+  const t = { file, o, kind, state: 'waiting', msg: 'Waiting', progress: 0, job: { stopped: false } };
+  tasks.unshift(t); t.card = h('div', { className: 'card' }); paint(t);
+  chain = chain.then(async () => {
+    try {
+      if (t.job.stopped) throw new Stopped();
+      t.state = 'running'; paint(t); keepAwake(true);
+      const status = (msg, p) => { t.msg = msg; t.progress = p; if (t.msgEl) { t.msgEl.textContent = msg; t.barEl.style.width = p * 100 + '%'; } };
+      const target = kind === 'file' ? 0 : o.target * 1048576;
+      if (kind === 'video' && !videoReady()) throw new Skip('Video compression needs an up-to-date Chrome opened from an https link');
+      t.result = kind === 'video' ? await compressVideo(file, o.level, hevcOk ? o.codec : 'avc', t.job, status, target)
+        : kind === 'image' ? await compressImage(file, o, t.job, status, target) : await compressFile(file, t.job, status);
+      t.result.name = file.name.replace(/\.\w+$/, '') + '_compressed.' + t.result.ext;
+      t.state = 'done';
+      history_.unshift({ name: file.name, kind, before: file.size, after: t.result.blob.size, at: Date.now() });
+      history_ = history_.slice(0, 200); store.set('history', history_);
+    } catch (e) {
+      console.warn(e);
+      t.state = e instanceof Stopped ? 'cancelled' : e instanceof Skip ? 'skipped' : 'failed';
+      t.msg = e instanceof Stopped ? 'Cancelled' : e instanceof Skip ? e.message : 'Could not finish: ' + (e.message || e.name) + '. Close other apps and retry';
+    }
+    paint(t);
+    if (!busyCount()) keepAwake(false);
+    if (screen !== 'tasks') render(); else { nav(); summary(); }
+  });
+}
+
+/* ========== 9. Screens ========== */
+function paint(t) {
+  const head = h('div', { className: 'row' }, badge(t.kind), h('div', { className: 'grow' }, h('div', { className: 'name' }, t.file.name), h('div', { className: 'muted' }, size(t.file.size))));
+  const kids = [head];
+  t.msgEl = t.barEl = null;
+  if (t.state === 'waiting' || t.state === 'running') {
+    t.msgEl = h('p', { className: 'muted' }, t.msg); t.barEl = h('i', { style: `width:${t.progress * 100}%` });
+    kids.push(h('div', { className: 'bar' }, t.barEl), t.msgEl, button('secondary', 'Cancel', () => { t.job.stopped = true; t.msgEl && (t.msgEl.textContent = 'Cancelling'); }));
+  } else if (t.state === 'done') {
+    const r = t.result, saved = Math.round((1 - r.blob.size / t.file.size) * 100);
+    kids.push(h('div', { className: 'saved' }, `${saved}% smaller`),
+      h('p', { className: 'muted' }, `${size(t.file.size)} → ${size(r.blob.size)}${r.score ? ` · similarity ${(r.score * 100).toFixed(1)}%` : ''}${r.note ? ' · ' + r.note : ''}`));
+    const preview = h('div', { className: 'view' }); preview.hidden = true;
+    if (t.kind !== 'file') kids.push(preview, button('secondary', 'Compare before and after', () => {
+      if (!preview.childNodes.length) preview.append(...compareView(t));
+      preview.hidden = !preview.hidden;
+    }));
+    kids.push(button('primary', 'Save', () => save(r.blob, r.name), 'down'));
+  } else {
+    kids.push(h('p', { className: t.state === 'failed' ? 'err' : 'muted' }, t.msg),
+      button('secondary', 'Try again', () => { tasks.splice(tasks.indexOf(t), 1); queue(t); render(); }));
+  }
+  t.card.replaceChildren(...kids);
+}
+
+function compareView(t) {
+  const before = t.urlBefore ||= URL.createObjectURL(t.file), after = t.urlAfter ||= URL.createObjectURL(t.result.blob);
+  if (t.kind === 'image') {
+    const top = h('img', { src: before, alt: 'Original', style: 'clip-path:inset(0 50% 0 0);background:#000' });
+    return [h('div', { className: 'compare' }, h('img', { src: after, alt: 'Compressed' }), top,
+      h('span', { style: 'left:8px' }, 'Original'), h('span', { style: 'right:8px' }, 'Compressed')),
+      h('input', { type: 'range', min: 0, max: 100, value: 50, 'aria-label': 'Slide to compare', oninput: e => top.style.clipPath = `inset(0 ${100 - e.target.value}% 0 0)` })];
+  }
+  const player = h('video', { controls: true, playsInline: true, src: after });
+  let showing = false;
+  const b = button('secondary', 'Showing compressed. Tap for original', () => {
+    const at = player.currentTime; showing = !showing; player.src = showing ? before : after;
+    player.addEventListener('loadedmetadata', () => player.currentTime = at, { once: true });
+    b.textContent = showing ? 'Showing original. Tap for compressed' : 'Showing compressed. Tap for original';
+  });
+  return [player, b];
+}
+
+const totals = () => history_.reduce((a, x) => ({ saved: a.saved + x.before - x.after, n: a.n + 1 }), { saved: 0, n: 0 });
+let summaryBox;
+function summary() {
+  if (!summaryBox) return;
+  const done = tasks.filter(t => t.state === 'done');
+  summaryBox.replaceChildren(...(done.length > 1 ? [button('primary', `Save all ${done.length} as ZIP`, async () => {
+    try { toast('Preparing ZIP'); await save(await makeZip(done.map(t => ({ name: t.result.name, blob: t.result.blob })), false), 'compressed_files.zip'); }
+    catch (e) { toast(e.message); }
+  }, 'down')] : []));
+}
+
+const VIEWS = {
+  home() {
+    const { saved, n } = totals(), hour = new Date().getHours(), name = opts.name || 'there';
+    const tile = (cls, label, svg, id) => h('button', { type: 'button', className: 'tile ' + cls, onclick: () => pick(id) }, h('i', { html: icon(svg) }), label);
+    return [
+      h('div', { className: 'row' }, h('div', { className: 'avatar' }, (opts.name || 'S')[0].toUpperCase()),
+        h('div', { className: 'grow' }, h('div', { className: 'muted' }, hour < 12 ? 'Good Morning!' : hour < 17 ? 'Good Afternoon!' : 'Good Evening!'), h('div', { className: 'name', style: 'font-size:20px' }, 'Hi, ' + name)),
+        h('button', { type: 'button', className: 'pill', onclick: () => go('history'), 'aria-label': 'Space saved', html: icon('down') }, )),
+      h('div', { className: 'hero' }, h('span', { className: 'tag' }, 'Total space saved'), h('b', {}, size(saved)), h('div', {}, n ? `${n} file${n > 1 ? 's' : ''} compressed` : 'Compress your first file to start counting')),
+      h('div', { className: 'tiles' }, tile('t1', 'Video', 'video', 'pickVideo'), tile('t2', 'Image', 'image', 'pickImage'), tile('t3', 'File', 'file', 'pickAny')),
+      h('div', { className: 'auto' }, h('div', { className: 'grow' }, h('h2', {}, 'Auto Compress'), h('p', {}, 'Mix videos, photos and files'), button('', 'Choose files', () => pick('pickAny'))), h('div', { className: 'art', html: icon('shrink') })),
+      h('div', { className: 'row' }, h('h3', { className: 'grow' }, 'Recent'), history_.length ? button('link', 'See all', () => go('history')) : null),
+      ...(history_.length ? history_.slice(0, 3).map(histRow) : [h('p', { className: 'muted' }, 'Your compressed files will appear here. Everything stays on your device.')])
+    ];
+  },
+  tasks() {
+    summaryBox = h('div', {});
+    const list = [h('h2', {}, 'Tasks'), h('p', { className: 'muted' }, 'Keep this screen open while working. Save results before closing the app.'), summaryBox];
+    if (!tasks.length) list.push(h('div', { className: 'card' }, h('p', {}, 'No tasks yet.'), button('primary', 'Choose files', () => pick('pickAny'), 'plus')));
+    return [...list, ...tasks.map(t => t.card)];
+  },
+  history() {
+    const { saved, n } = totals();
+    const award = (label, ok) => h('div', { className: ok ? '' : 'locked' }, h('span', { html: icon('star'), style: 'display:flex' }), label, h('span', { className: 'muted' }, ok ? 'Earned' : 'Locked'));
+    return [h('h2', {}, 'History'),
+      h('div', { className: 'badges' }, award('First file', n >= 1), award('100 MB saved', saved >= 104857600), award('1 GB saved', saved >= 1073741824)),
+      ...(history_.length ? [...history_.map(histRow), button('secondary', 'Clear history', e => {
+        const b = e.currentTarget;
+        if (b.dataset.sure) { history_ = []; store.set('history', history_); render(); }
+        else { b.dataset.sure = 1; b.textContent = 'Tap again to clear'; }
+      })] : [h('p', { className: 'muted' }, 'Nothing here yet. Results are listed after you compress a file.')])];
+  },
+  settings() {
+    const part = (title, ...kids) => h('div', { className: 'card' }, h('h3', {}, title), kids);
+    const toggle = (label, key) => h('label', { className: 'switch' }, label, h('input', { type: 'checkbox', checked: opts[key], onchange: e => setOpt(key, e.target.checked) }));
+    return [h('h2', {}, 'Settings'),
+      part('Your name', h('input', { type: 'text', id: 'nameInput', value: opts.name, maxLength: 30, placeholder: 'Type your name', oninput: e => setOpt('name', e.target.value.trim()) })),
+      part('Appearance', chips([['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], opts.theme, v => { setOpt('theme', v); theme(); })),
+      part('Photo privacy', toggle('Keep camera date and details (JPEG)', 'keepInfo'), toggle('Remove photo location', 'removeLocation')),
+      part('Good to know', h('p', { className: 'muted' }, 'Your files never leave this device. Originals are never changed or deleted.'),
+        h('p', { className: 'muted' }, 'CapCut tip: choose a lower bitrate and HEVC when exporting. That avoids compressing the video twice.'))];
+  }
+};
+const histRow = x => h('div', { className: 'card' }, h('div', { className: 'row' }, badge(x.kind),
+  h('div', { className: 'grow' }, h('div', { className: 'name' }, x.name), h('div', { className: 'muted' }, `${size(x.before)} → ${size(x.after)} · ${new Date(x.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`)),
+  h('b', { style: 'color:var(--good)' }, `-${Math.round((1 - x.after / x.before) * 100)}%`)));
+
+function nav() {
+  const item = (key, label) => {
+    const b = h('button', { type: 'button', onclick: () => go(key), html: icon(key) }); b.append(label);
+    if (screen === key) b.setAttribute('aria-current', 'page');
+    if (key === 'tasks' && busyCount()) b.append(h('span', { className: 'count' }, String(busyCount())));
+    return b;
+  };
+  $('nav').replaceChildren(item('home', 'Home'), item('tasks', 'Tasks'),
+    h('button', { type: 'button', className: 'fab', 'aria-label': 'Add files', html: icon('plus'), onclick: () => pick('pickAny') }),
+    item('history', 'History'), item('settings', 'Settings'));
+}
+function render() {
+  summaryBox = null;
+  $('main').replaceChildren(...VIEWS[screen]());
+  const pill = $('main').querySelector('.pill'); if (pill) pill.append(size(totals().saved));
+  summary(); nav();
+}
+function go(s) { screen = s; render(); $('main').style.animation = 'none'; void $('main').offsetWidth; $('main').style.animation = ''; scrollTo(0, 0); }
+
+const hostTheme = document.documentElement.getAttribute('data-theme');
+function theme() {
+  const t = opts.theme === 'system' ? hostTheme : opts.theme;
+  t ? document.documentElement.setAttribute('data-theme', t) : document.documentElement.removeAttribute('data-theme');
+}
+$('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').hidden = true; };
+
+theme(); render();
+if (window.claude?.use) window.claude.use('downloads').then(d => downloads = d, () => {});
+if (videoReady()) encoderConfig('hevc', 1920, 1080, 4e6, 30).then(() => hevcOk = true, () => {});
+})();
+</script>
+</body>
+</html>
